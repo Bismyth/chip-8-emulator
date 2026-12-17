@@ -1,6 +1,7 @@
 import { Emulator, QuirkProfile } from "./wasm/chip8_web";
 import { memory } from "./wasm/chip8_web_bg.wasm";
 import roms from "./roms";
+import { applyTheme, getSavedTheme, saveTheme, themeNames } from "./theme";
 
 const KEYS: Record<string, number> = {
   KeyX: 0,
@@ -27,32 +28,6 @@ const KEY_COUNT = 16;
 const STEPS_PER_FRAME = 20;
 const FRAME_MS = 1000 / 60;
 
-const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')!;
-const faviconSvg = fetch(favicon.href).then(async (response) => {
-  if (!response.ok)
-    throw new Error(`Could not load favicon: HTTP ${response.status}`);
-  return response.text();
-});
-
-async function setFaviconColor(color: string) {
-  if (!CSS.supports("color", color)) {
-    throw new TypeError(`Invalid favicon color: ${color}`);
-  }
-
-  const svg = new DOMParser().parseFromString(
-    await faviconSvg,
-    "image/svg+xml",
-  );
-  if (svg.querySelector("parsererror"))
-    throw new Error("Could not parse favicon SVG");
-
-  svg.documentElement.setAttribute("stroke", color);
-
-  favicon.href = `data:image/svg+xml,${encodeURIComponent(
-    new XMLSerializer().serializeToString(svg.documentElement),
-  )}`;
-}
-
 const chip8 = new Emulator();
 const canvas = document.querySelector<HTMLCanvasElement>("#screen")!;
 const ctx = canvas.getContext("2d")!;
@@ -63,6 +38,7 @@ const catalog = document.querySelector<HTMLDivElement>("#rom-catalog")!;
 const error = document.querySelector<HTMLParagraphElement>("#rom-error")!;
 const fileInput = document.querySelector<HTMLInputElement>("#rom")!;
 const profile = document.querySelector<HTMLSelectElement>("#quirks")!;
+const themeSelect = document.querySelector<HTMLSelectElement>("#theme")!;
 const openRomButton = document.querySelector<HTMLButtonElement>("#open-rom")!;
 const closeRomButton = document.querySelector<HTMLButtonElement>("#close-rom")!;
 const restartButton = document.querySelector<HTMLButtonElement>("#restart")!;
@@ -104,6 +80,32 @@ addEventListener("blur", releaseKeys);
 
 // Emulator rendering
 
+const probe = document.createElement("canvas");
+probe.width = probe.height = 1;
+const probeCtx = probe.getContext("2d", { willReadFrequently: true })!;
+
+function cssColorToRGB(value: string) {
+  probeCtx.clearRect(0, 0, 1, 1);
+  probeCtx.fillStyle = "#000"; // reset, since invalid values are ignored by fillStyle
+  probeCtx.fillStyle = value;
+  probeCtx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = probeCtx.getImageData(0, 0, 1, 1).data;
+  return [r, g, b];
+}
+
+function cssVar(name: string) {
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+}
+
+let palette = { on: [255, 255, 255], off: [0, 0, 0] };
+
+function refreshColors() {
+  palette.on = cssColorToRGB(cssVar("--main-color"));
+  palette.off = cssColorToRGB(cssVar("--secondary-color"));
+}
+
 let lastFrameTime = 0;
 let accumulatedTime = 0;
 let running = false;
@@ -116,9 +118,11 @@ function drawDisplay() {
     chip8.display_ptr(),
     DISPLAY_WIDTH * DISPLAY_HEIGHT,
   );
+
+  const { on, off } = palette;
   for (let i = 0; i < pixels.length; i++) {
-    const value = pixels[i] ? 255 : 0;
-    img.data.set([value, value, value, 255], i * 4);
+    const [r, g, b] = pixels[i] ? on : off;
+    img.data.set([r, g, b, 255], i * 4);
   }
   ctx.putImageData(img, 0, 0);
 }
@@ -177,7 +181,7 @@ async function loadRom(read: () => Promise<ArrayBuffer>) {
     return;
   }
 
-  dialog.close();
+  closeDialog();
   startEmulator();
 }
 
@@ -193,7 +197,7 @@ async function loadCatalog() {
       button.textContent = entry.name;
       button.addEventListener("click", () => {
         void loadRom(async () => {
-          const romResponse = await fetch(new URL(entry.path));
+          const romResponse = await fetch(new URL(entry.path, document.URL));
           if (!romResponse.ok) throw new Error(`HTTP ${romResponse.status}`);
           return romResponse.arrayBuffer();
         });
@@ -214,7 +218,44 @@ openRomButton.addEventListener("click", () => {
   void loadCatalog();
 });
 
-closeRomButton.addEventListener("click", () => dialog.close());
+function closeDialog() {
+  if (!dialog.open || dialog.classList.contains("closing")) return;
+
+  if (getComputedStyle(dialog).animationName === "none") {
+    dialog.close();
+    return;
+  }
+
+  dialog.classList.add("closing");
+  dialog.addEventListener(
+    "animationend",
+    (event) => {
+      if (event.target !== dialog) return;
+      dialog.classList.remove("closing");
+      dialog.close();
+    },
+    { once: true },
+  );
+}
+
+closeRomButton.addEventListener("click", closeDialog);
+
+// Escape would close the dialog instantly, so route it through the fade
+dialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeDialog();
+});
+
+// Clicks on the ::backdrop are dispatched to the dialog itself, so compare against its bounds
+dialog.addEventListener("click", (event) => {
+  const rect = dialog.getBoundingClientRect();
+  const inside =
+    event.clientX >= rect.left &&
+    event.clientX <= rect.right &&
+    event.clientY >= rect.top &&
+    event.clientY <= rect.bottom;
+  if (!inside) closeDialog();
+});
 
 restartButton.addEventListener("click", () => {
   chip8.reset();
@@ -241,3 +282,29 @@ fileInput.addEventListener("change", () => {
   fileInput.value = "";
   if (file) void loadRom(() => file.arrayBuffer());
 });
+
+function setTheme(theme: (typeof themeNames)[number]) {
+  applyTheme(theme);
+  refreshColors();
+  drawDisplay(); // repaint the current frame immediately
+}
+
+for (const name of themeNames) {
+  const label = name
+    .split("-")
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" ");
+  themeSelect.add(new Option(label, name));
+}
+
+themeSelect.addEventListener("change", () => {
+  const selectedTheme =
+    themeNames.find((name) => name === themeSelect.value) ?? "classic";
+  themeSelect.value = selectedTheme;
+  setTheme(selectedTheme);
+  saveTheme(selectedTheme);
+});
+
+const savedTheme = getSavedTheme();
+themeSelect.value = savedTheme;
+setTheme(savedTheme);

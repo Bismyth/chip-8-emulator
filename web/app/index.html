@@ -2,56 +2,58 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script src="./theme-init.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chip-8 Emulator</title>
-    <style>
-      #screen {
-        display: block;
-        width: min(640px, 100%);
-        height: auto;
-        image-rendering: pixelated;
-      }
-      dialog {
-        max-width: min(32rem, 90vw);
-      }
-      dialog label,
-      dialog input,
-      dialog select,
-      #rom-catalog button {
-        display: block;
-        margin: 0.5rem 0;
-      }
-      #rom-error {
-        color: #b00020;
-      }
-    </style>
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
-    <h1>Chip-8 Emulator</h1>
-    <button id="open-rom" type="button">Select ROM</button>
-    <button id="restart" type="button">Restart</button>
-    <button id="stop" type="button">Stop</button>
-    <canvas id="screen" width="64" height="32"></canvas>
-    <dialog id="rom-dialog" aria-labelledby="rom-dialog-title">
-      <h2 id="rom-dialog-title">Select a ROM</h2>
-      <label for="quirks">Quirk profile</label>
-      <select id="quirks">
-        <option value="modern">Modern</option>
-        <option value="cosmac">COSMAC VIP-style</option>
-      </select>
-      <p>Changing the profile restarts the current ROM.</p>
-      <h3>ROM catalog</h3>
-      <div id="rom-catalog"></div>
-      <label for="rom">Or load a local ROM</label>
-      <input
-        type="file"
-        id="rom"
-        accept=".ch8,.rom,.bin,application/octet-stream"
-      />
-      <p id="rom-error" role="alert"></p>
-      <button id="close-rom" type="button">Close</button>
-    </dialog>
-    <script type="module" src="/src/main.ts"></script>
+    <div class="container">
+      <h1 class="header">Chip-8 Emulator</h1>
+      <div class="options">
+        <button id="open-rom" type="button">Select ROM</button>
+        <button id="restart" type="button">Restart</button>
+        <button id="stop" type="button">Stop</button>
+        <div>
+          <label for="theme">Theme</label>
+          <select id="theme"></select>
+        </div>
+      </div>
+
+      <canvas id="screen" width="64" height="32"></canvas>
+      <dialog id="rom-dialog" aria-labelledby="rom-dialog-title">
+        <h2 id="rom-dialog-title">Select a ROM</h2>
+        <label for="quirks">Quirk profile</label>
+        <select id="quirks">
+          <option value="modern">Modern</option>
+          <option value="cosmac">COSMAC VIP-style</option>
+        </select>
+        <p>Changing the profile restarts the current ROM.</p>
+        <h3>ROM catalog</h3>
+        <div id="rom-catalog"></div>
+        <label for="rom">Or load a local ROM</label>
+        <input
+          type="file"
+          id="rom"
+          accept=".ch8,.rom,.bin,application/octet-stream"
+        />
+        <p id="rom-error" role="alert"></p>
+        <button id="close-rom" type="button">Close</button>
+      </dialog>
+      <script type="module" src="/src/main.ts"></script>
+    </div>
+    <footer class="footer">
+      <nav aria-label="Footer">
+        <a href="https://github.com/Bismyth/chip-8-emulator">GitHub source</a>
+        <a href="./rom-attribution.html">ROM attribution</a>
+      </nav>
+    </footer>
   </body>
 </html>

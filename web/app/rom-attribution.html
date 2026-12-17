@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <script src="./theme-init.js"></script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ROM Attribution - Chip-8 Emulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <main class="attribution">
+      <h1>ROM Attribution</h1>
+      <ul id="rom-attributions"></ul>
+      <noscript>Enable JavaScript to view ROM attribution.</noscript>
+      <p>Locally loaded ROMs are supplied by the user.</p>
+      <a href="./index.html">Back to emulator</a>
+    </main>
+    <footer class="footer">
+      <nav aria-label="Footer">
+        <a href="./index.html">Emulator</a>
+        <a href="https://github.com/Bismyth/chip-8-emulator">GitHub source</a>
+      </nav>
+    </footer>
+    <script type="module" src="./src/rom-attribution.ts"></script>
+  </body>
+</html>
