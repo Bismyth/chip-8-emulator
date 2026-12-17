@@ -11,7 +11,7 @@ const INSTRUCTIONS_PER_FRAME: usize = 10;
 
 fn main() -> Result<()> {
     let mut chip8 = Chip8::new(Quirks::MODERN);
-    let loaded = fs::read("roms/5-quirks.ch8")?;
+    let loaded = fs::read("roms/slipperyslope.ch8")?;
 
     chip8.load_rom(&loaded).map_err(|e| anyhow!(e))?;
 

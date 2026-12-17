@@ -11,6 +11,18 @@ cargo run
 
 The emulator currently loads that ROM path on startup. Press `Esc` to quit.
 
+## Web
+
+To build and run the web app locally, install Node.js 24, Rust with the
+`wasm32-unknown-unknown` target, and `wasm-pack`, then run:
+
+```sh
+cd web/app
+npm ci
+npm run wasm
+npm run dev
+```
+
 ## Controls
 
 The CHIP-8 keypad maps to the keyboard as follows:

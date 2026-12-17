@@ -15,6 +15,7 @@ const RAM_MASK: usize = RAM_SIZE - 1;
 
 pub struct Chip8 {
     ram: [u8; RAM_SIZE],
+    rom: Vec<u8>,
     v: [u8; 16],
     i: usize,
     pc: usize,
@@ -29,13 +30,17 @@ pub struct Chip8 {
     rng: u32,
 }
 
+fn load_ram() -> [u8; 4096] {
+    let mut ram = [0; RAM_SIZE];
+    font::load(&mut ram);
+    ram
+}
+
 impl Chip8 {
     pub fn new(q: Quirks) -> Self {
-        let mut ram = [0; RAM_SIZE];
-        font::load(&mut ram);
-
         Self {
-            ram,
+            ram: load_ram(),
+            rom: Vec::new(),
             v: [0; 16],
             i: 0,
             pc: START_ADDR,
@@ -64,7 +69,17 @@ impl Chip8 {
             return Err("ROM too large");
         }
         self.ram[START_ADDR..START_ADDR + rom.len()].copy_from_slice(rom);
+
+        self.rom = rom.to_vec();
+
         Ok(())
+    }
+
+    pub fn reset(&mut self) {
+        let rom = std::mem::take(&mut self.rom);
+        *self = Self::new(self.quirks);
+        self.ram[START_ADDR..START_ADDR + rom.len()].copy_from_slice(&rom);
+        self.rom = rom;
     }
 
     fn stall(&mut self) {

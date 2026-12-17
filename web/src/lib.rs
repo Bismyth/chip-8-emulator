@@ -26,6 +26,10 @@ impl Emulator {
         }
     }
 
+    pub fn reset(&mut self) {
+        self.chip8.reset();
+    }
+
     pub fn load_rom(&mut self, rom: &[u8]) -> Result<(), JsError> {
         self.chip8.load_rom(rom).map_err(JsError::new)
     }
