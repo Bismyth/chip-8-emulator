@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>web</title>
+    <title>Chip-8 Emulator</title>
     <style>
       #screen {
         display: block;
@@ -12,11 +12,46 @@
         height: auto;
         image-rendering: pixelated;
       }
+      dialog {
+        max-width: min(32rem, 90vw);
+      }
+      dialog label,
+      dialog input,
+      dialog select,
+      #rom-catalog button {
+        display: block;
+        margin: 0.5rem 0;
+      }
+      #rom-error {
+        color: #b00020;
+      }
     </style>
   </head>
   <body>
+    <h1>Chip-8 Emulator</h1>
+    <button id="open-rom" type="button">Select ROM</button>
+    <button id="restart" type="button">Restart</button>
+    <button id="stop" type="button">Stop</button>
     <canvas id="screen" width="64" height="32"></canvas>
-    <input type="file" id="rom" />
+    <dialog id="rom-dialog" aria-labelledby="rom-dialog-title">
+      <h2 id="rom-dialog-title">Select a ROM</h2>
+      <label for="quirks">Quirk profile</label>
+      <select id="quirks">
+        <option value="modern">Modern</option>
+        <option value="cosmac">COSMAC VIP-style</option>
+      </select>
+      <p>Changing the profile restarts the current ROM.</p>
+      <h3>ROM catalog</h3>
+      <div id="rom-catalog"></div>
+      <label for="rom">Or load a local ROM</label>
+      <input
+        type="file"
+        id="rom"
+        accept=".ch8,.rom,.bin,application/octet-stream"
+      />
+      <p id="rom-error" role="alert"></p>
+      <button id="close-rom" type="button">Close</button>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
