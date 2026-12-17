@@ -54,8 +54,14 @@ impl Chip8 {
                     self.draw_sprite(x, y, n);
                 }
             }
-            (0xE, _, 0x9, 0xE) => self.skip_if(self.keys[(self.v[x] & 0xF) as usize]),
-            (0xE, _, 0xA, 0x1) => self.skip_if(!self.keys[(self.v[x] & 0xF) as usize]),
+            (0xE, _, 0x9, 0xE) => {
+                let key = self.v[x] as usize;
+                self.skip_if(key < 16 && self.keys[key])
+            }
+            (0xE, _, 0xA, 0x1) => {
+                let key = self.v[x] as usize;
+                self.skip_if(key >= 16 || !self.keys[key])
+            }
             (0xF, _, 0x0, 0x7) => self.v[x] = self.delay_timer,
             (0xF, _, 0x1, 0x5) => self.delay_timer = self.v[x],
             (0xF, _, 0x1, 0x8) => self.sound_timer = self.v[x],
@@ -73,18 +79,18 @@ impl Chip8 {
             }
             (0xF, _, 0x5, 0x5) => {
                 for p in 0..=x {
-                    self.write(self.i + p, self.v[p]);
+                    self.write((self.i + p) & 0xFFF, self.v[p]);
                 }
                 if self.quirks.load_store_incr_i {
-                    self.i += x + 1;
+                    self.i = (self.i + x + 1) & 0xFFF;
                 }
             }
             (0xF, _, 0x6, 0x5) => {
                 for p in 0..=x {
-                    self.v[p] = self.read(self.i + p);
+                    self.v[p] = self.read((self.i + p) & 0xFFF);
                 }
                 if self.quirks.load_store_incr_i {
-                    self.i += x + 1
+                    self.i = (self.i + x + 1) & 0xFFF
                 }
             }
             _ => return Some((opcode, self.pc.wrapping_sub(2) & RAM_MASK)),
