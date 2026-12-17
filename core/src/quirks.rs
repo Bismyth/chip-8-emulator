@@ -8,13 +8,13 @@ pub struct Quirks {
 }
 
 impl Quirks {
-    // pub const COSMAC: Self = Self {
-    //     shift_uses_vy: true,
-    //     reset_vf: true,
-    //     display_wait: true,
-    //     load_store_incr_i: true,
-    //     jump_uses_vx: false,
-    // };
+    pub const COSMAC: Self = Self {
+        shift_uses_vy: true,
+        reset_vf: true,
+        display_wait: true,
+        load_store_incr_i: true,
+        jump_uses_vx: false,
+    };
     pub const MODERN: Self = Self {
         shift_uses_vy: false,
         reset_vf: false,

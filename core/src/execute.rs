@@ -42,11 +42,7 @@ impl Chip8 {
             (0x8, _, _, _) => self.alu(x, y, nibbles.3),
             (0xA, _, _, _) => self.i = nnn,
             (0xB, _, _, _) => {
-                let base = if self.quirks.jump_uses_vx {
-                    self.v[x] as usize
-                } else {
-                    0
-                };
+                let base = self.v[if self.quirks.jump_uses_vx { x } else { 0 }] as usize;
                 self.pc = (nnn + base) & RAM_MASK
             }
             (0xC, _, _, _) => self.v[x] = self.rnd() & nn,

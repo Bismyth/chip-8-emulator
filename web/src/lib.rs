@@ -7,6 +7,12 @@ pub struct Emulator {
     chip8: Chip8,
 }
 
+#[wasm_bindgen]
+pub enum QuirkProfile {
+    Modern,
+    Cosmac,
+}
+
 #[wasm_bindgen(inline_js = r#"
 export function warnUnknownOpcode(opcode, pc) {
     console.warn("Unknown opcode and PC:", opcode, pc);
@@ -31,7 +37,16 @@ impl Emulator {
     }
 
     pub fn load_rom(&mut self, rom: &[u8]) -> Result<(), JsError> {
-        self.chip8.load_rom(rom).map_err(JsError::new)
+        self.chip8.load_rom(rom).map_err(JsError::new)?;
+        self.chip8.reset();
+        Ok(())
+    }
+
+    pub fn set_quirk_profile(&mut self, profile: QuirkProfile) {
+        self.chip8.set_quirks(match profile {
+            QuirkProfile::Modern => Quirks::MODERN,
+            QuirkProfile::Cosmac => Quirks::COSMAC,
+        });
     }
 
     pub fn set_key(&mut self, k: usize, down: bool) {

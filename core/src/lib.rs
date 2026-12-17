@@ -6,6 +6,9 @@ mod quirks;
 
 pub use quirks::Quirks;
 
+#[cfg(test)]
+mod tests;
+
 const START_ADDR: usize = 0x200;
 const RAM_SIZE: usize = 4096;
 pub const WIDTH: usize = 64;
@@ -80,6 +83,11 @@ impl Chip8 {
         *self = Self::new(self.quirks);
         self.ram[START_ADDR..START_ADDR + rom.len()].copy_from_slice(&rom);
         self.rom = rom;
+    }
+
+    pub fn set_quirks(&mut self, quirks: Quirks) {
+        self.quirks = quirks;
+        self.reset();
     }
 
     fn stall(&mut self) {
