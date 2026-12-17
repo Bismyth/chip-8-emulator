@@ -2,8 +2,7 @@ use anyhow::Result;
 use minifb::{Key, Scale, Window, WindowOptions};
 use std::fs;
 
-mod chip8;
-use chip8::{Chip8, HEIGHT, Quirks, WIDTH};
+use chip8_core::{Chip8, HEIGHT, Quirks, WIDTH};
 
 mod input;
 use input::poll_keys;

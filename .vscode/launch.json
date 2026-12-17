@@ -6,13 +6,13 @@
     "configurations": [
 
         {
-            "name": "Debug executable 'chip-8-emulator'",
+            "name": "Debug executable 'chip8-desktop'",
             "type": "lldb",
             "request": "launch",
             "cargo": {
                 "args": [
                     "run",
-                    "--bin=chip-8-emulator"
+                    "--bin=chip8-desktop"
                 ]
             },
             "args": []

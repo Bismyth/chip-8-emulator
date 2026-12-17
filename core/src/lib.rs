@@ -28,6 +28,7 @@ pub struct Chip8 {
     sound_timer: u8,
     vblank: bool,
     quirks: Quirks,
+    rng: u32,
 }
 
 impl Chip8 {
@@ -48,6 +49,7 @@ impl Chip8 {
             sound_timer: 0,
             vblank: false,
             quirks: q,
+            rng: 0x9E3779B9,
         }
     }
 
@@ -82,5 +84,12 @@ impl Chip8 {
         let lo = self.read(self.pc + 1) as u16;
         self.pc = (self.pc + 2) & RAM_MASK;
         self.execute((hi << 8) | lo);
+    }
+
+    fn rnd(&mut self) -> u8 {
+        self.rng ^= self.rng << 13;
+        self.rng ^= self.rng >> 17;
+        self.rng ^= self.rng << 5;
+        self.rng as u8
     }
 }

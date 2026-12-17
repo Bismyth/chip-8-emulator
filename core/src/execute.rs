@@ -49,10 +49,7 @@ impl Chip8 {
                 };
                 self.pc = (nnn + base) & RAM_MASK
             }
-            (0xC, _, _, _) => {
-                let b: u8 = rand::random();
-                self.v[x] = b & nn;
-            }
+            (0xC, _, _, _) => self.v[x] = self.rnd() & nn,
             (0xD, _, _, _) => {
                 if self.quirks.display_wait && !self.vblank {
                     self.stall()
@@ -61,8 +58,8 @@ impl Chip8 {
                     self.draw_sprite(x, y, n);
                 }
             }
-            (0xE, _, 0x9, 0xE) if self.keys[(self.v[x] & 0xF) as usize] => self.pc += 2,
-            (0xE, _, 0xA, 0x1) if !self.keys[(self.v[x] & 0xF) as usize] => self.pc += 2,
+            (0xE, _, 0x9, 0xE) => self.skip_if(self.keys[(self.v[x] & 0xF) as usize]),
+            (0xE, _, 0xA, 0x1) => self.skip_if(!self.keys[(self.v[x] & 0xF) as usize]),
             (0xF, _, 0x0, 0x7) => self.v[x] = self.delay_timer,
             (0xF, _, 0x1, 0x5) => self.delay_timer = self.v[x],
             (0xF, _, 0x1, 0x8) => self.sound_timer = self.v[x],
