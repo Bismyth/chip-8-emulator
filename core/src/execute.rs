@@ -7,7 +7,7 @@ impl Chip8 {
         }
     }
 
-    pub(super) fn execute(&mut self, opcode: u16) {
+    pub(super) fn execute(&mut self, opcode: u16) -> Option<(u16, usize)> {
         let nibbles = (
             (opcode & 0xF000) >> 12,
             (opcode & 0x0F00) >> 8,
@@ -91,10 +91,8 @@ impl Chip8 {
                     self.i += x + 1
                 }
             }
-            _ => eprintln!(
-                "unknown opcode {opcode:#06x} at pc: {:#05x}",
-                self.pc.wrapping_sub(2) & RAM_MASK
-            ),
+            _ => return Some((opcode, self.pc.wrapping_sub(2) & RAM_MASK)),
         }
+        None
     }
 }

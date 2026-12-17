@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>web</title>
+    <style>
+      #screen {
+        display: block;
+        width: min(640px, 100%);
+        height: auto;
+        image-rendering: pixelated;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="screen" width="64" height="32"></canvas>
+    <input type="file" id="rom" />
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

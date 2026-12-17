@@ -1,4 +1,4 @@
-use anyhow::Result;
+use anyhow::{Result, anyhow};
 use minifb::{Key, Scale, Window, WindowOptions};
 use std::fs;
 
@@ -13,7 +13,7 @@ fn main() -> Result<()> {
     let mut chip8 = Chip8::new(Quirks::MODERN);
     let loaded = fs::read("roms/5-quirks.ch8")?;
 
-    chip8.load_rom(&loaded)?;
+    chip8.load_rom(&loaded).map_err(|e| anyhow!(e))?;
 
     let mut buffer: Vec<u32> = vec![0; WIDTH * HEIGHT];
 
@@ -33,7 +33,9 @@ fn main() -> Result<()> {
         poll_keys(&window, &mut chip8.keys);
 
         for _ in 0..INSTRUCTIONS_PER_FRAME {
-            chip8.step();
+            if let Some((opcode, pc)) = chip8.step() {
+                eprintln!("unknown opcode {opcode:#06x} at pc: {pc:#05x}");
+            }
         }
         chip8.tick_timers();
 

@@ -45,9 +45,6 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 [[package]]
 name = "chip8-core"
 version = "0.1.0"
-dependencies = [
- "anyhow",
-]
 
 [[package]]
 name = "chip8-desktop"
@@ -56,6 +53,14 @@ dependencies = [
  "anyhow",
  "chip8-core",
  "minifb",
+]
+
+[[package]]
+name = "chip8-web"
+version = "0.1.0"
+dependencies = [
+ "chip8-core",
+ "wasm-bindgen",
 ]
 
 [[package]]

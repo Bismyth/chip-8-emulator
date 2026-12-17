@@ -1,5 +1,3 @@
-use anyhow::{Result, bail};
-
 mod alu;
 mod draw;
 mod execute;
@@ -61,9 +59,9 @@ impl Chip8 {
         self.ram[addr & RAM_MASK] = val;
     }
 
-    pub fn load_rom(&mut self, rom: &[u8]) -> Result<()> {
+    pub fn load_rom(&mut self, rom: &[u8]) -> Result<(), &'static str> {
         if rom.len() + START_ADDR > RAM_SIZE {
-            bail!("ROM too large");
+            return Err("ROM too large");
         }
         self.ram[START_ADDR..START_ADDR + rom.len()].copy_from_slice(rom);
         Ok(())
@@ -79,11 +77,11 @@ impl Chip8 {
         self.vblank = true;
     }
 
-    pub fn step(&mut self) {
+    pub fn step(&mut self) -> Option<(u16, usize)> {
         let hi = self.read(self.pc) as u16;
         let lo = self.read(self.pc + 1) as u16;
         self.pc = (self.pc + 2) & RAM_MASK;
-        self.execute((hi << 8) | lo);
+        self.execute((hi << 8) | lo)
     }
 
     fn rnd(&mut self) -> u8 {
